@@ -1,0 +1,87 @@
+#!/bin/bash
+source /usr/share/yunohost/helpers
+
+#=================================================
+# DOCKER KURULUMU
+#=================================================
+ynh_script_progression --message="Docker kontrol ediliyor..." --weight=3
+
+if ! command -v docker &>/dev/null; then
+    ynh_script_progression --message="Docker kuruluyor..." --weight=5
+    curl -fsSL https://get.docker.com | bash
+    systemctl enable docker
+    systemctl start docker
+fi
+
+#=================================================
+# UYGULAMA DİZİNLERİNİ HAZIRLA
+#=================================================
+ynh_script_progression --message="Dizinler hazırlanıyor..." --weight=1
+
+mkdir -p "$install_dir"
+mkdir -p "$data_dir/model-cache"
+
+#=================================================
+# UYGULAMA KAYNAK DOSYALARINI KOPYALA
+#=================================================
+ynh_script_progression --message="Uygulama dosyaları kopyalanıyor..." --weight=2
+
+cp "$YNH_APP_BASEDIR/app.py"           "$install_dir/"
+cp "$YNH_APP_BASEDIR/requirements.txt" "$install_dir/"
+cp "$YNH_APP_BASEDIR/Dockerfile"       "$install_dir/"
+cp -r "$YNH_APP_BASEDIR/templates"     "$install_dir/"
+cp -r "$YNH_APP_BASEDIR/static"        "$install_dir/"
+
+chown -R root:root "$install_dir"
+chmod -R 750 "$install_dir"
+
+#=================================================
+# DOCKER COMPOSE OLUŞTUR
+#=================================================
+ynh_script_progression --message="Docker Compose yapılandırılıyor..." --weight=1
+
+ynh_add_config --template="docker-compose.yml" --destination="$install_dir/docker-compose.yml"
+
+#=================================================
+# MODEL ÖNBELLEK İZİNLERİ
+#=================================================
+chown -R root:root "$data_dir"
+chmod -R 750 "$data_dir"
+
+#=================================================
+# DOCKER IMAGE BUILD ET VE BAŞLAT
+#=================================================
+ynh_script_progression --message="Docker image build ediliyor (5-10 dakika sürebilir)..." --weight=15
+
+cd "$install_dir"
+docker compose build --no-cache
+docker compose up -d
+
+# Uygulamanın ayağa kalkmasını bekle
+sleep 15
+
+#=================================================
+# NGINX YAPILANDIRMASI
+#=================================================
+ynh_script_progression --message="Nginx yapılandırılıyor..." --weight=2
+
+ynh_add_nginx_config
+
+#=================================================
+# SYSTEMD SERVİSİ
+#=================================================
+ynh_script_progression --message="Systemd servisi oluşturuluyor..." --weight=1
+
+ynh_add_systemd_config
+systemctl enable "$app.service" --quiet
+ynh_systemd_action --service_name="$app" --action="start"
+
+#=================================================
+# LOG ROTATION
+#=================================================
+ynh_use_logrotate
+
+#=================================================
+# TAMAMLANDI
+#=================================================
+ynh_script_progression --message="$app başarıyla kuruldu!" --last

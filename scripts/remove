@@ -1,0 +1,45 @@
+#!/bin/bash
+source /usr/share/yunohost/helpers
+
+#=================================================
+# DOCKER CONTAINER DURDUR VE SİL
+#=================================================
+ynh_script_progression --message="Docker container durduruluyor..." --weight=3
+
+cd "$install_dir" 2>/dev/null && docker compose down --rmi local || true
+
+#=================================================
+# SERVİS KALDIR
+#=================================================
+ynh_script_progression --message="Systemd servisi kaldırılıyor..." --weight=1
+
+ynh_remove_systemd_config
+
+#=================================================
+# NGINX KALDIR
+#=================================================
+ynh_script_progression --message="Nginx yapılandırması kaldırılıyor..." --weight=1
+
+ynh_remove_nginx_config
+
+#=================================================
+# LOG ROTATION KALDIR
+#=================================================
+ynh_remove_logrotate
+
+#=================================================
+# UYGULAMA DİZİNİ SİL
+#=================================================
+ynh_script_progression --message="Uygulama dosyaları siliniyor..." --weight=2
+
+ynh_secure_remove --file="$install_dir"
+
+# NOT: $data_dir (model-cache) kasıtlı olarak korunur.
+# Modelleri (toplam ~1.5 GB) yeniden indirmemek için.
+# Manuel silmek için: sudo rm -rf /home/yunohost.app/bgremover
+ynh_script_progression --message="Model önbelleği korundu: $data_dir" --weight=1
+
+#=================================================
+# TAMAMLANDI
+#=================================================
+ynh_script_progression --message="$app kaldırıldı." --last

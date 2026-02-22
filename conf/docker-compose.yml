@@ -1,0 +1,27 @@
+services:
+  bgremover:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: __APP__
+    restart: always
+    ports:
+      - "127.0.0.1:__PORT__:5001"
+    volumes:
+      - __DATA_DIR__/model-cache:/root/.u2net
+    environment:
+      - PYTHONUNBUFFERED=1
+    mem_limit: 6g
+    memswap_limit: 6g
+    healthcheck:
+      test: ["CMD", "python3", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:5001/')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

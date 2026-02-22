@@ -1,0 +1,59 @@
+#!/bin/bash
+source /usr/share/yunohost/helpers
+
+#=================================================
+# CONTAINER DURDUR
+#=================================================
+ynh_script_progression --message="Container durduruluyor..." --weight=2
+
+ynh_systemd_action --service_name="$app" --action="stop"
+cd "$install_dir" && docker compose down || true
+
+#=================================================
+# UYGULAMA DOSYALARINI GÜNCELLE
+#=================================================
+ynh_script_progression --message="Uygulama dosyaları güncelleniyor..." --weight=3
+
+# Eski uygulama dosyalarını temizle (model-cache değil)
+rm -f "$install_dir/app.py" "$install_dir/requirements.txt" "$install_dir/Dockerfile"
+rm -rf "$install_dir/templates" "$install_dir/static"
+
+# Yeni sürüm dosyalarını kopyala
+cp "$YNH_APP_BASEDIR/app.py"           "$install_dir/"
+cp "$YNH_APP_BASEDIR/requirements.txt" "$install_dir/"
+cp "$YNH_APP_BASEDIR/Dockerfile"       "$install_dir/"
+cp -r "$YNH_APP_BASEDIR/templates"     "$install_dir/"
+cp -r "$YNH_APP_BASEDIR/static"        "$install_dir/"
+
+chown -R root:root "$install_dir"
+chmod -R 750 "$install_dir"
+
+#=================================================
+# DOCKER COMPOSE GÜNCELLE
+#=================================================
+ynh_add_config --template="docker-compose.yml" --destination="$install_dir/docker-compose.yml"
+
+#=================================================
+# YENİDEN BUILD ET VE BAŞLAT
+#=================================================
+ynh_script_progression --message="Docker image yeniden build ediliyor..." --weight=15
+
+cd "$install_dir"
+docker compose build --no-cache
+docker compose up -d
+sleep 15
+
+#=================================================
+# NGINX GÜNCELLE
+#=================================================
+ynh_add_nginx_config
+
+#=================================================
+# SERVİSİ YENİDEN BAŞLAT
+#=================================================
+ynh_systemd_action --service_name="$app" --action="start"
+
+#=================================================
+# TAMAMLANDI
+#=================================================
+ynh_script_progression --message="$app güncellendi!" --last

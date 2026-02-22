@@ -1,0 +1,9 @@
+#!/bin/bash
+source /usr/share/yunohost/helpers
+
+ynh_script_progression --message="$app yedekleniyor..." --weight=2
+
+# Model cache'i yedekle (büyük dosyalar, opsiyonel)
+# ynh_backup --src_path="$data_dir/model-cache" --is_big
+
+ynh_script_progression --message="$app yedeği tamamlandı." --last

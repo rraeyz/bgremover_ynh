@@ -1,0 +1,17 @@
+#!/bin/bash
+source /usr/share/yunohost/helpers
+
+ynh_script_progression --message="$app geri yükleniyor..." --weight=5
+
+ynh_setup_source --dest_dir="$install_dir"
+ynh_add_config --template="docker-compose.yml" --destination="$install_dir/docker-compose.yml"
+
+cd "$install_dir"
+docker compose build --no-cache
+docker compose up -d
+sleep 15
+
+ynh_add_nginx_config
+ynh_systemd_action --service_name="$app" --action="start"
+
+ynh_script_progression --message="$app geri yüklendi!" --last
