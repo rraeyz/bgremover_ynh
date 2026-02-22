@@ -109,6 +109,9 @@ def remove_bg():
     model_name = request.form.get("model", "birefnet-general")
     if model_name not in MODELS:
         model_name = "birefnet-general"
+    # BiRefNet ve BRIA RMBG CPU sunucularda devre dışı
+    if model_name in ("birefnet-general", "bria-rmbg"):
+        return jsonify({"error": f"'{MODELS[model_name]['label']}' modeli CPU sunucularda devre dışı bırakıldı. ISNet veya U²Net kullanın."}), 400
     if not model_is_ready(model_name):
         if model_name not in _downloading:
             threading.Thread(target=_download_model, args=(model_name,), daemon=True).start()

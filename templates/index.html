@@ -347,19 +347,32 @@
       <div class="opt-group">
         <label>🤖 AI Modeli</label>
         <div class="model-chips" id="modelChips">
-          <div class="model-chip active" data-model="birefnet-general" data-alpha="false" onclick="selectModel(this)">
+          <div class="model-chip disabled" data-model="birefnet-general" data-alpha="false" title="Bu model CPU sunucularda devre dışı" onclick="alert('BiRefNet modeli CPU sunucularda devre dışı bırakıldı. ISNet veya U²Net kullanın.')">
             BiRefNet <span class="model-badge">Önerilen</span><span class="status-dot missing" id="status-birefnet-general"></span>
             <small>Logo, ürün, grafik ve genel amaçlı</small>
           </div>
-          <div class="model-chip" data-model="bria-rmbg" data-alpha="false" onclick="selectModel(this)">
+          <div class="model-chip disabled" data-model="bria-rmbg" data-alpha="false" title="Bu model CPU sunucularda devre dışı" onclick="alert('BRIA RMBG modeli CPU sunucularda devre dışı bırakıldı. ISNet veya U²Net kullanın.')">
             BRIA RMBG <span class="model-badge">Portre</span><span class="status-dot missing" id="status-bria-rmbg"></span>
             <small>İnsan fotoğrafı ve portre</small>
           </div>
-          <div class="model-chip" data-model="isnet-general-use" data-alpha="false" onclick="selectModel(this)">
+          <div class="model-chip active" data-model="isnet-general-use" data-alpha="false" onclick="selectModel(this)">
             ISNet <span class="model-badge">Saç / Detay</span><span class="status-dot missing" id="status-isnet-general-use"></span>
             <small>İnce saç, tüy ve detaylı kenarlar</small>
           </div>
           <div class="model-chip" data-model="u2net" data-alpha="false" onclick="selectModel(this)">
+              <style>
+                .model-chip.disabled {
+                  opacity: 0.55;
+                  pointer-events: auto;
+                  cursor: not-allowed;
+                  filter: grayscale(0.7);
+                }
+                .model-chip.disabled:hover {
+                  border-color: #f59e42;
+                  color: #fbbf24;
+                  background: rgba(251,191,36,0.08);
+                }
+              </style>
             U²Net <span class="model-badge">Hızlı</span><span class="status-dot missing" id="status-u2net"></span>
             <small>Genel kullanım, hızlı işlem</small>
           </div>
