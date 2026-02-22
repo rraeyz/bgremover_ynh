@@ -36,6 +36,8 @@ ram.runtime = "6G"
     default = "visitors"
 
 [resources]
+    [resources.system_user]
+    # YunoHost otomatik olarak 'bgremover' adlı bir sistem kullanıcısı oluşturacak
     [resources.ports]
     main.default = 5001
 
